@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>点数計算ツール</title>
+
+<style>
+  body {
+    font-family: sans-serif;
+    padding: 16px;
+    max-width: 500px;
+    margin: auto;
+  }
+
+  h1 { text-align: center; }
+
+  .group {
+    margin-bottom: 16px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+  }
+
+  .row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .col {
+    flex: 1;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+
+  .input-area {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  input {
+    width: 100%;
+    padding: 10px;
+    font-size: 16px;
+    text-align: center;
+  }
+
+  button {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .result {
+    margin-top: 20px;
+    font-size: 24px;
+    text-align: center;
+    font-weight: bold;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>点数計算</h1>
+
+<!-- 共通テンプレ -->
+<div class="group">
+  <strong>固定バケツ1（×1）</strong>
+  <div class="row">
+    <div class="col">
+      <label>通常</label>
+      <div class="input-area">
+        <button onclick="change('fixed1_normal', -1)">−</button>
+        <input type="number" id="fixed1_normal" min="0" value="0">
+        <button onclick="change('fixed1_normal', 1)">＋</button>
+      </div>
+    </div>
+    <div class="col">
+      <label>スーパー</label>
+      <div class="input-area">
+        <button onclick="change('fixed1_super', -1)">−</button>
+        <input type="number" id="fixed1_super" min="0" value="0">
+        <button onclick="change('fixed1_super', 1)">＋</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="group">
+  <strong>固定バケツ2・3（×5）</strong>
+  <div class="row">
+    <div class="col">
+      <label>通常</label>
+      <div class="input-area">
+        <button onclick="change('fixed23_normal', -1)">−</button>
+        <input type="number" id="fixed23_normal" min="0" value="0">
+        <button onclick="change('fixed23_normal', 1)">＋</button>
+      </div>
+    </div>
+    <div class="col">
+      <label>スーパー</label>
+      <div class="input-area">
+        <button onclick="change('fixed23_super', -1)">−</button>
+        <input type="number" id="fixed23_super" min="0" value="0">
+        <button onclick="change('fixed23_super', 1)">＋</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="group">
+  <strong>机（×20）</strong>
+  <div class="row">
+    <div class="col">
+      <label>通常</label>
+      <div class="input-area">
+        <button onclick="change('desk_normal', -1)">−</button>
+        <input type="number" id="desk_normal" min="0" value="0">
+        <button onclick="change('desk_normal', 1)">＋</button>
+      </div>
+    </div>
+    <div class="col">
+      <label>スーパー</label>
+      <div class="input-area">
+        <button onclick="change('desk_super', -1)">−</button>
+        <input type="number" id="desk_super" min="0" value="0">
+        <button onclick="change('desk_super', 1)">＋</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="group">
+  <strong>移動バケツ（×100）</strong>
+  <div class="row">
+    <div class="col">
+      <label>通常</label>
+      <div class="input-area">
+        <button onclick="change('mobile_normal', -1)">−</button>
+        <input type="number" id="mobile_normal" min="0" value="0">
+        <button onclick="change('mobile_normal', 1)">＋</button>
+      </div>
+    </div>
+    <div class="col">
+      <label>スーパー</label>
+      <div class="input-area">
+        <button onclick="change('mobile_super', -1)">−</button>
+        <input type="number" id="mobile_super" min="0" value="0">
+        <button onclick="change('mobile_super', 1)">＋</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="group">
+  <strong>旗（×100）</strong>
+  <div class="row">
+    <div class="col">
+      <label>通常</label>
+      <div class="input-area">
+        <button onclick="change('flag_normal', -1)">−</button>
+        <input type="number" id="flag_normal" min="0" value="0">
+        <button onclick="change('flag_normal', 1)">＋</button>
+      </div>
+    </div>
+    <div class="col">
+      <label>スーパー</label>
+      <div class="input-area">
+        <button onclick="change('flag_super', -1)">−</button>
+        <input type="number" id="flag_super" min="0" value="0">
+        <button onclick="change('flag_super', 1)">＋</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="result" id="result">
+  合計点: 0
+</div>
+
+<script>
+function calcPart(normal, superCount, base) {
+  return normal * base + superCount * base * 2;
+}
+
+function calculate() {
+  const fixed1Normal = +fixed1_normal.value;
+  const fixed1Super = +fixed1_super.value;
+  const fixed23Normal = +fixed23_normal.value;
+  const fixed23Super = +fixed23_super.value;
+  const deskNormal = +desk_normal.value;
+  const deskSuper = +desk_super.value;
+  const mobileNormal = +mobile_normal.value;
+  const mobileSuper = +mobile_super.value;
+  const flagNormal = +flag_normal.value;
+  const flagSuper = +flag_super.value;
+
+  const hasAllNonMobileGoals =
+    fixed1Normal + fixed1Super > 0 &&
+    fixed23Normal + fixed23Super > 0 &&
+    deskNormal + deskSuper > 0 &&
+    flagNormal + flagSuper > 0;
+
+  const bonus = hasAllNonMobileGoals ? 100 : 0;
+  const total =
+    calcPart(fixed1Normal, fixed1Super, 1) +
+    calcPart(fixed23Normal, fixed23Super, 5) +
+    calcPart(deskNormal, deskSuper, 20) +
+    calcPart(mobileNormal, mobileSuper, 100) +
+    calcPart(flagNormal, flagSuper, 100) +
+    bonus;
+
+  result.textContent = "合計点: " + total + (bonus ? "（ボーナス +100）" : "（ボーナスなし）");
+}
+
+// ±ボタン処理
+function change(id, delta) {
+  const el = document.getElementById(id);
+  let value = Number(el.value) + delta;
+  if (value < 0) value = 0;
+  el.value = value;
+  calculate();
+}
+
+// 手入力対応
+document.querySelectorAll("input").forEach(el => {
+  el.addEventListener("input", calculate);
+});
+
+calculate();
+</script>
+
+</body>
+</html>
